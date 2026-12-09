@@ -1,6 +1,7 @@
 "use client";
 import React, { createContext, useContext } from "react";
 import { money } from "./format";
+import { formatOrderLine, type OrderLine } from "./whatsapp";
 
 type Templates = {
   cart_template: string;
@@ -9,8 +10,8 @@ type Templates = {
 };
 
 interface WhatsappContextType {
-  openCart: (lines: { name: string; qty: number; price: number }[]) => Promise<void>;
-  openProduct: (name: string, qty: number, price: number) => Promise<void>;
+  openCart: (lines: OrderLine[]) => Promise<void>;
+  openProduct: (name: string, qty: number, price: number, note?: string) => Promise<void>;
   openGeneric: () => Promise<void>;
 }
 
@@ -19,6 +20,8 @@ const WhatsappContext = createContext<WhatsappContextType | null>(null);
 // ponytail: el número NO viaja al cliente. Se pide a /api/wa (verificado por BotID)
 // recién al hacer click, así nunca aparece en el HTML estático ni en el bundle.
 async function openWhatsapp(message: string) {
+  // iOS Safari bloquea window.open después de un await: abrimos la pestaña aún dentro del click.
+  const win = window.open("", "_blank");
   let phone: string | undefined;
   try {
     const res = await fetch("/api/wa", { method: "POST" });
@@ -28,11 +31,17 @@ async function openWhatsapp(message: string) {
     phone = undefined;
   }
   if (!phone) {
+    win?.close();
     alert("No pudimos abrir WhatsApp. Vuelve a intentarlo en un momento.");
     return;
   }
   const url = `https://wa.me/${phone}?text=${encodeURIComponent(message)}`;
-  window.open(url, "_blank", "noopener,noreferrer");
+  if (win) {
+    win.opener = null;
+    win.location.href = url;
+  } else {
+    window.location.href = url; // ventana bloqueada: abrir en la misma pestaña
+  }
 }
 
 export function WhatsappProvider({
@@ -42,10 +51,8 @@ export function WhatsappProvider({
   templates: Templates;
   children: React.ReactNode;
 }) {
-  const openCart = (lines: { name: string; qty: number; price: number }[]) => {
-    const itemsText = lines
-      .map((l) => `- ${l.qty}x ${l.name} - ${money(l.price * l.qty)}`)
-      .join("\n");
+  const openCart = (lines: OrderLine[]) => {
+    const itemsText = lines.map(formatOrderLine).join("\n");
     const totalVal = lines.reduce((sum, l) => sum + l.price * l.qty, 0);
     const text = templates.cart_template
       .replace(/{items}/g, itemsText)
@@ -53,11 +60,13 @@ export function WhatsappProvider({
     return openWhatsapp(text);
   };
 
-  const openProduct = (name: string, qty: number, price: number) => {
-    const text = templates.product_template
+  const openProduct = (name: string, qty: number, price: number, note?: string) => {
+    const base = templates.product_template
       .replace(/{name}/g, name)
       .replace(/{qty}/g, String(qty))
       .replace(/{price}/g, money(price * qty));
+    const cleanNote = note?.trim();
+    const text = cleanNote ? `${base}\nDedicatoria para tarjeta: "${cleanNote}"` : base;
     return openWhatsapp(text);
   };
 
