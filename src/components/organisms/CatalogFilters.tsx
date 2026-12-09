@@ -44,6 +44,14 @@ export function CatalogFilters({
   const lastPushedQ = useRef(urlQ);
   const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const sortRef = useRef<HTMLDivElement | null>(null);
+  const occRowRef = useRef<HTMLDivElement | null>(null);
+
+  // Móvil: la fila de ocasiones se desplaza sola para que el chip activo quede a la vista.
+  useEffect(() => {
+    const row = occRowRef.current;
+    const chip = row?.querySelector<HTMLElement>("[aria-pressed=\"true\"]");
+    if (row && chip) row.scrollLeft = chip.offsetLeft - (row.clientWidth - chip.offsetWidth) / 2;
+  }, [ocasion]);
 
   useEffect(() => {
     if (!sortOpen) return;
@@ -204,9 +212,10 @@ export function CatalogFilters({
 
       {/* Row 2: Horizontal scrollable occasion chips on mobile, clean wrap on desktop */}
       <div
+        ref={occRowRef}
         role="group"
         aria-label="Filtrar por ocasión"
-        className="no-scrollbar flex items-center gap-2 overflow-x-auto pb-1 sm:flex-wrap sm:overflow-visible sm:pb-0 [&>button]:shrink-0 [&>button]:whitespace-nowrap"
+        className="no-scrollbar relative flex items-center gap-2 overflow-x-auto pb-1 sm:flex-wrap sm:overflow-visible sm:pb-0 [&>button]:shrink-0 [&>button]:whitespace-nowrap"
       >
         <Chip
           type="button"

@@ -8,6 +8,7 @@ export function Chip({
 }: { active?: boolean; children: React.ReactNode } & React.ComponentProps<"button">) {
   return (
     <button
+      aria-pressed={active}
       {...rest}
       className={cn(
         "rounded-pill px-[14px] py-2 text-[13.5px] font-medium transition",

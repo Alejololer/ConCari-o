@@ -90,7 +90,7 @@ export function Hero({ bannerProducts = [] }: { bannerProducts?: Product[] }) {
 
           {/* Right column (desktop): warm logo medallion + floating product cards */}
           <div className="relative hidden h-[350px] lg:h-[370px] md:block">
-            <div className="absolute inset-0 m-auto flex h-[200px] w-[200px] items-center justify-center rounded-full border border-line/70 bg-surface/90 shadow-soft">
+            <div className="absolute inset-0 m-auto hidden h-[200px] w-[200px] lg:flex items-center justify-center rounded-full border border-line/70 bg-surface/90 shadow-soft">
               <Image
                 src="/logo-concarino.png"
                 alt={brand.name}
