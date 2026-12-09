@@ -76,12 +76,14 @@ export function CatalogFilters({
     };
   }, []);
 
-  function pushParams(mutate: (next: URLSearchParams) => void) {
+  function pushParams(mutate: (next: URLSearchParams) => void, replace = false) {
     const next = new URLSearchParams(params.toString());
     mutate(next);
     next.delete("page"); // Always reset to page 1 on any filter or sort change
     const qs = next.toString();
-    router.push(qs ? `/catalogo?${qs}` : "/catalogo", { scroll: false });
+    const url = qs ? `/catalogo?${qs}` : "/catalogo";
+    if (replace) router.replace(url, { scroll: false });
+    else router.push(url, { scroll: false });
   }
 
   function toggleFilterParam(key: "ocasion" | "tipo", value: string) {
@@ -100,11 +102,14 @@ export function CatalogFilters({
 
   function commitSearch(rawValue: string) {
     const trimmed = rawValue.trim();
+    if (trimmed === lastPushedQ.current) return;
+    // Seguir escribiendo reemplaza la entrada del historial; solo la primera búsqueda suma una.
+    const replace = lastPushedQ.current !== "";
     lastPushedQ.current = trimmed;
     pushParams((next) => {
       if (trimmed) next.set("q", trimmed);
       else next.delete("q");
-    });
+    }, replace);
   }
 
   function handleSearchChange(value: string) {

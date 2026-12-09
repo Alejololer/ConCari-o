@@ -20,6 +20,8 @@ const WhatsappContext = createContext<WhatsappContextType | null>(null);
 // ponytail: el número NO viaja al cliente. Se pide a /api/wa (verificado por BotID)
 // recién al hacer click, así nunca aparece en el HTML estático ni en el bundle.
 async function openWhatsapp(message: string) {
+  // iOS Safari bloquea window.open después de un await: abrimos la pestaña aún dentro del click.
+  const win = window.open("", "_blank");
   let phone: string | undefined;
   try {
     const res = await fetch("/api/wa", { method: "POST" });
@@ -29,11 +31,17 @@ async function openWhatsapp(message: string) {
     phone = undefined;
   }
   if (!phone) {
+    win?.close();
     alert("No pudimos abrir WhatsApp. Vuelve a intentarlo en un momento.");
     return;
   }
   const url = `https://wa.me/${phone}?text=${encodeURIComponent(message)}`;
-  window.open(url, "_blank", "noopener,noreferrer");
+  if (win) {
+    win.opener = null;
+    win.location.href = url;
+  } else {
+    window.location.href = url; // ventana bloqueada: abrir en la misma pestaña
+  }
 }
 
 export function WhatsappProvider({
