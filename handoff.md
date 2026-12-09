@@ -50,6 +50,13 @@
   `upload-and-update.ts` contra el remoto (reemplazan el catálogo). Si hace falta, regenerar
   `seed.sql` desde la BD primero.
 
+## Rediseño storefront (rama feat/storefront-redesign, 2026-12-09)
+- ✅ Grilla móvil 2 columnas, catálogo paginado (12), menú móvil, carrito con dedicatoria, toast al agregar.
+- ✅ Revisión en preview: 105 productos con foto y ficha OK; mensaje de WhatsApp correcto (items, dedicatoria, total).
+- ✅ WhatsApp abre la pestaña dentro del click (iOS Safari bloqueaba `window.open` tras el `fetch`).
+- ✅ Búsqueda: todas las palabras en cualquier orden, sin tildes; no llena el historial; "Cargando…" al filtrar.
+- Merge a main: lo hace el dueño del repo.
+
 ## Pendiente de TU acción
 1. ✅ **Usuario de la dueña creado** — `/login` ya da acceso al panel.
 2. ✅ **Subir fotos reales de producto**: Extraídas automáticamente desde los PDFs de campaña con `pdfimages` y subidas a Supabase Storage (`products/{id}.png`) vinculadas en base de datos.
