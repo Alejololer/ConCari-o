@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, useTransition } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import type { Occasion, ProductTypeMeta } from "@/lib/types";
 import { Chip } from "@/components/atoms/Chip";
@@ -40,6 +40,7 @@ export function CatalogFilters({
 
   const [query, setQuery] = useState(urlQ);
   const [sortOpen, setSortOpen] = useState(false);
+  const [pending, startTransition] = useTransition();
   const lastPushedQ = useRef(urlQ);
   const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const sortRef = useRef<HTMLDivElement | null>(null);
@@ -82,8 +83,7 @@ export function CatalogFilters({
     next.delete("page"); // Always reset to page 1 on any filter or sort change
     const qs = next.toString();
     const url = qs ? `/catalogo?${qs}` : "/catalogo";
-    if (replace) router.replace(url, { scroll: false });
-    else router.push(url, { scroll: false });
+    startTransition(() => (replace ? router.replace(url, { scroll: false }) : router.push(url, { scroll: false })));
   }
 
   function toggleFilterParam(key: "ocasion" | "tipo", value: string) {
@@ -139,14 +139,19 @@ export function CatalogFilters({
     const next = new URLSearchParams();
     if (orden && orden !== "destacados") next.set("orden", orden);
     const qs = next.toString();
-    router.push(qs ? `/catalogo?${qs}` : "/catalogo", { scroll: false });
+    startTransition(() => router.push(qs ? `/catalogo?${qs}` : "/catalogo", { scroll: false }));
   }
 
   const hasFilters = Boolean(ocasion || tipo || urlQ);
   const showTypesRow = showTypeFilter && productTypes.length > 1;
 
   return (
-    <section aria-label="Filtros del catálogo" className="flex flex-col gap-4">
+    <section
+      aria-label="Filtros del catálogo"
+      aria-busy={pending}
+      data-pending={pending || undefined}
+      className="flex flex-col gap-4"
+    >
       {/* Row 1: Wide rounded search bar */}
       <form
         onSubmit={handleSearchSubmit}
@@ -258,7 +263,9 @@ export function CatalogFilters({
       <div className="flex flex-col gap-3 border-t border-line pt-4 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
           <p className="text-[13.5px] text-ink-mute">
-            {totalCount === 0
+            {pending
+              ? "Cargando…"
+              : totalCount === 0
               ? "0 detalles"
               : `Mostrando ${showingFrom} – ${showingTo} de ${totalCount} ${totalCount === 1 ? "detalle" : "detalles"}`}
           </p>

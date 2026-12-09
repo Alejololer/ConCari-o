@@ -90,19 +90,19 @@ export function Hero({ bannerProducts = [] }: { bannerProducts?: Product[] }) {
 
           {/* Right column (desktop): warm logo medallion + floating product cards */}
           <div className="relative hidden h-[350px] lg:h-[370px] md:block">
-            <div className="absolute inset-0 m-auto flex h-[250px] w-[250px] items-center justify-center rounded-full border border-line/70 bg-surface/90 shadow-soft">
+            <div className="absolute inset-0 m-auto flex h-[200px] w-[200px] items-center justify-center rounded-full border border-line/70 bg-surface/90 shadow-soft">
               <Image
                 src="/logo-concarino.png"
                 alt={brand.name}
-                width={205}
-                height={205}
+                width={160}
+                height={160}
                 className="object-contain"
                 priority
               />
             </div>
 
             {featured.map((p, i) => (
-              <div key={p.id} className={`${cardSlots[i]} absolute z-10 w-[158px] lg:w-[168px]`}>
+              <div key={p.id} className={`${cardSlots[i]} absolute z-10 w-[140px] lg:w-[150px]`}>
                 <Link
                   href={`/producto/${p.id}`}
                   className="group block rounded-card border border-line bg-surface p-2 shadow-soft transition-transform duration-200 hover:scale-105 active:scale-95"
@@ -113,7 +113,7 @@ export function Hero({ bannerProducts = [] }: { bannerProducts?: Product[] }) {
                         src={p.imageUrl}
                         alt={p.name}
                         fill
-                        sizes="168px"
+                        sizes="150px"
                         className="object-cover"
                         priority
                       />

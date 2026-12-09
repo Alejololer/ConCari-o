@@ -59,6 +59,8 @@
   to { opacity: 1; transform: translateY(0) scale(1); }
 }
 .animate-toast-in { animation: toast-in 0.22s ease-out both; }
+/* Catálogo: atenúa la grilla mientras carga un filtro (CatalogFilters marca data-pending). */
+[data-pending] ~ * { opacity: 0.5; transition: opacity 0.2s; pointer-events: none; }
 .no-scrollbar { scrollbar-width: none; -ms-overflow-style: none; }
 .no-scrollbar::-webkit-scrollbar { display: none; }
 

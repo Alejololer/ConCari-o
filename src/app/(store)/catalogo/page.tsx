@@ -47,13 +47,15 @@ export default async function CatalogPage({
   const distinctActiveTypes = new Set(all.map((p) => p.type)).size;
 
   // Filter by occasion, product type, and search term (name + desc + included items)
-  const term = (q ?? "").trim().toLowerCase();
+  // Cada palabra debe aparecer (en cualquier orden), sin distinguir tildes ni mayúsculas.
+  const norm = (s: string) => s.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
+  const terms = norm(q ?? "").split(/\s+/).filter(Boolean);
   const filtered = all.filter((p) => {
     if (ocasion && !p.occ.includes(ocasion as OccasionId)) return false;
     if (tipo && p.type !== (tipo as ProductTypeId)) return false;
-    if (term) {
-      const searchable = `${p.name} ${p.desc} ${p.inc.join(" ")}`.toLowerCase();
-      if (!searchable.includes(term)) return false;
+    if (terms.length) {
+      const searchable = norm(`${p.name} ${p.desc} ${p.inc.join(" ")}`);
+      if (!terms.every((t) => searchable.includes(t))) return false;
     }
     return true;
   });
