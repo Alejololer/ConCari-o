@@ -117,5 +117,5 @@ export async function proxy(request: NextRequest) {
 
 export const config = {
   // Run on app routes, skip static assets & images.
-  matcher: ["/((?!_next/static|_next/image|favicon.ico|logo-concarino.svg).*)"],
+  matcher: ["/((?!_next/static|_next/image|favicon.ico|logo-concarino.png).*)"],
 };
