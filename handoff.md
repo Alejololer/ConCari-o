@@ -57,6 +57,12 @@
 - ✅ Búsqueda: todas las palabras en cualquier orden, sin tildes; no llena el historial; "Cargando…" al filtrar.
 - Merge a main: lo hace el dueño del repo.
 
+## Optimizador de imágenes desactivado (2026-12-24)
+- ✅ `images.unoptimized: true`: se agotaron las 5.000 transformaciones del plan Hobby y las
+  imágenes nuevas respondían 402. Las fotos salen directo de Supabase Storage.
+- ✅ Logo reducido a 640px y excluido del proxy (el matcher apuntaba al `.svg` antiguo).
+- ⚠️ Vigilar el egress de Supabase: las fotos antiguas en PNG/JPG no pasaron por la compresión del CMS.
+
 ## Pendiente de TU acción
 1. ✅ **Usuario de la dueña creado** — `/login` ya da acceso al panel.
 2. ✅ **Subir fotos reales de producto**: Extraídas automáticamente desde los PDFs de campaña con `pdfimages` y subidas a Supabase Storage (`products/{id}.png`) vinculadas en base de datos.
