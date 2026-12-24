@@ -1,14 +1,14 @@
 "use client";
 import { useState } from "react";
 
-// Achica la foto en el navegador antes de subirla (lado mayor ≤ 1600px, WebP):
+// Achica la foto en el navegador antes de subirla (lado mayor ≤ 1200px, WebP):
 // una foto de celular de ~5 MB queda en ~200 kB, cabe en el límite de la Server
 // Action y no llena el Storage gratis. Si el navegador no puede decodificarla
-// (p. ej. HEIC), se sube el original.
+// (p. ej. HEIC), se sube el original. El servidor vuelve a verificar (lib/optimize-image.ts).
 async function compress(file: File): Promise<File> {
   try {
     const bmp = await createImageBitmap(file);
-    const scale = Math.min(1, 1600 / Math.max(bmp.width, bmp.height));
+    const scale = Math.min(1, 1200 / Math.max(bmp.width, bmp.height));
     const canvas = document.createElement("canvas");
     canvas.width = Math.round(bmp.width * scale);
     canvas.height = Math.round(bmp.height * scale);

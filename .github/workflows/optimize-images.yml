@@ -1,0 +1,35 @@
+name: Optimizar fotos
+
+# Escaneo mensual: convierte a WebP las fotos que entraron sin pasar por el panel.
+# Requiere el secreto SUPABASE_SECRET_KEY (Settings → Secrets and variables → Actions).
+on:
+  schedule:
+    - cron: "17 9 1 * *" # día 1 de cada mes, 04:17 en Ecuador
+  workflow_dispatch:
+    inputs:
+      aplicar:
+        description: Guardar los cambios (sin marcar solo simula)
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: optimize-images
+
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: node --experimental-strip-types --no-warnings scripts/optimize-images.ts ${{ (github.event_name == 'schedule' || inputs.aplicar) && '--apply' || '' }}
+        env:
+          SB_URL: https://qmdxmvswtqpvushfogjn.supabase.co
+          SB_KEY: ${{ secrets.SUPABASE_SECRET_KEY }}

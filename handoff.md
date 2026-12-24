@@ -63,6 +63,14 @@
 - ✅ Logo reducido a 640px y excluido del proxy (el matcher apuntaba al `.svg` antiguo).
 - ⚠️ Vigilar el egress de Supabase: las fotos antiguas en PNG/JPG no pasaron por la compresión del CMS.
 
+## Optimización de fotos (2026-12-24)
+- ✅ Al subir: el navegador comprime (≤1200px, WebP) y el servidor lo garantiza con `sharp`
+  (`src/lib/optimize-image.ts`). Caché de 1 año, porque cada ruta es única.
+- ✅ Escaneo mensual `.github/workflows/optimize-images.yml` → `scripts/optimize-images.ts`. Sube
+  la versión nueva a `opt/`, actualiza `image_urls` y **conserva el original**.
+- ⚠️ Requiere el secreto `SUPABASE_SECRET_KEY` en GitHub Actions. Solo ahí: la app no la usa.
+- Primera corrida: Actions → Optimizar fotos → Run workflow (sin marcar simula; marcado aplica).
+
 ## Pendiente de TU acción
 1. ✅ **Usuario de la dueña creado** — `/login` ya da acceso al panel.
 2. ✅ **Subir fotos reales de producto**: Extraídas automáticamente desde los PDFs de campaña con `pdfimages` y subidas a Supabase Storage (`products/{id}.png`) vinculadas en base de datos.
