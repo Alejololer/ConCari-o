@@ -11,7 +11,9 @@ export function Logo({ size = 46, subtitle = false, className }: { size?: number
         alt={brand.name}
         width={size}
         height={size}
-        className="h-9 w-9 shrink-0 object-contain drop-shadow-[0_3px_6px_rgba(150,90,105,.18)] sm:h-auto sm:w-auto"
+        // Tamaño explícito: con `auto` y sin optimizador, se dibuja al tamaño real del archivo (640px).
+        style={{ "--logo-size": `${size}px` } as React.CSSProperties}
+        className="h-9 w-9 shrink-0 object-contain drop-shadow-[0_3px_6px_rgba(150,90,105,.18)] sm:h-(--logo-size) sm:w-(--logo-size)"
         priority
       />
       <span className="flex flex-col leading-none">
