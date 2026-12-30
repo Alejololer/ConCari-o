@@ -66,10 +66,11 @@
 ## Optimización de fotos (2026-12-24)
 - ✅ Al subir: el navegador comprime (≤1200px, WebP) y el servidor lo garantiza con `sharp`
   (`src/lib/optimize-image.ts`). Caché de 1 año, porque cada ruta es única.
-- ✅ Escaneo mensual `.github/workflows/optimize-images.yml` → `scripts/optimize-images.ts`. Sube
+- ✅ Escaneo manual `.github/workflows/optimize-images.yml` → `scripts/optimize-images.ts`. Sube
   la versión nueva a `opt/`, actualiza `image_urls` y **conserva el original**.
 - ⚠️ Requiere el secreto `SUPABASE_SECRET_KEY` en GitHub Actions. Solo ahí: la app no la usa.
-- Primera corrida: Actions → Optimizar fotos → Run workflow (sin marcar simula; marcado aplica).
+- ✅ Primera corrida (2026-12-29): 108 fotos, 36,3 → 10,5 MB. Sin programación: solo hace falta si
+  entran fotos por fuera del panel. Actions → Optimizar fotos → Run workflow (sin marcar simula).
 
 ## Pendiente de TU acción
 1. ✅ **Usuario de la dueña creado** — `/login` ya da acceso al panel.
