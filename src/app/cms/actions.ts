@@ -89,7 +89,7 @@ export async function saveProduct(formData: FormData) {
     if (!image.type.startsWith("image/")) throw new Error("El archivo debe ser una imagen.");
     try {
       // El navegador ya comprime; esto cubre los casos en que no pudo. Si tampoco se
-      // puede aquí (p. ej. HEIC), se guarda el original y el escaneo mensual lo reporta.
+      // puede aquí (p. ej. HEIC), se guarda el original.
       const optimized = await optimizeImage(new Uint8Array(await image.arrayBuffer())).catch((e) => {
         console.error("Foto sin optimizar:", image.name, e);
         return null;
